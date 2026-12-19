@@ -1,11 +1,327 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yann Pelda</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Pushup Challenge 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e1013; --card:#181b21; --card2:#1f232b;
+    --line:#2a2f39; --text:#eef1f6; --muted:#949bab;
+    --accent:#d8ff3e; --accent-dim:#9bb82c; --gold:#ffd24a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);
+    line-height:1.5;-webkit-font-smoothing:antialiased;padding:24px 16px 80px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+  header{text-align:center;margin:12px 0 28px}
+  header .kicker{color:var(--accent-dim);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+  header h1{font-size:clamp(28px,7vw,44px);font-weight:900;line-height:1.05;margin-top:6px}
+  header p{color:var(--muted);margin-top:8px;font-size:15px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+
+  /* Today panel */
+  .today{text-align:center;background:linear-gradient(160deg,#1c2129,#15181d)}
+  .today .date{color:var(--muted);font-weight:600;font-size:14px;text-transform:uppercase;letter-spacing:.08em}
+  .today .goalnum{font-size:clamp(64px,20vw,120px);font-weight:900;line-height:1;color:var(--accent);margin:6px 0 2px}
+  .today .goallabel{color:var(--muted);font-weight:600;font-size:15px}
+  .today .sub{color:var(--muted);font-size:14px;margin-top:10px}
+
+  /* Join / log */
+  input[type=text],input[type=number]{
+    width:100%;background:var(--card2);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;padding:14px 16px;font-size:16px;font-family:inherit;font-weight:500;
+  }
+  input:focus{outline:none;border-color:var(--accent-dim)}
+  button{
+    background:var(--accent);color:#11140a;border:none;border-radius:12px;padding:14px 18px;
+    font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;width:100%;transition:transform .05s,filter .15s;
+  }
+  button:hover{filter:brightness(1.05)}
+  button:active{transform:translateY(1px)}
+  button.secondary{background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600}
+  button:disabled{background:var(--card2);color:var(--muted);cursor:not-allowed}
+  .row{display:flex;gap:10px;margin-top:12px}
+  .row input{flex:1}.row button{width:auto;white-space:nowrap}
+  .hi{font-weight:700;font-size:16px}.hi span{color:var(--accent)}
+  .done-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(216,255,62,.12);color:var(--accent);
+    border:1px solid rgba(216,255,62,.3);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;margin-top:10px}
+  .sectlabel{font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
+
+  /* Global stat */
+  .global{display:flex;gap:14px}
+  .global .stat{flex:1;text-align:center}
+  .global .stat .n{font-size:clamp(24px,6vw,34px);font-weight:900;color:var(--accent)}
+  .global .stat .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+
+  /* Leaderboard */
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:0 8px 10px;font-weight:700}
+  th.num,td.num{text-align:right}
+  td{padding:12px 8px;border-top:1px solid var(--line);font-weight:600}
+  tr.me td{background:rgba(216,255,62,.06)}
+  .rank{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:8px;
+    background:var(--card2);font-weight:800;font-size:13px}
+  .rank.g1{background:var(--gold);color:#201a00}
+  .rank.g2{background:#c9ced8;color:#1a1d22}
+  .rank.g3{background:#d79658;color:#1a1004}
+  td .perfect{color:var(--accent)}
+  .empty{color:var(--muted);text-align:center;padding:24px 0;font-size:15px}
+  .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px;line-height:1.7}
+  .hidden{display:none}
+  .warn{background:#3a2516;border:1px solid #7a4a22;color:#ffd0a8;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+</style>
 </head>
 <body>
-  <h1>It works.</h1>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Daily Pushup Challenge</div>
+    <h1>One more every day.</h1>
+    <p>Day 1 = 1 pushup. Each day of 2027, the goal goes up by one.</p>
+  </header>
+
+  <div id="configWarn" class="warn hidden">
+    ⚠️ Firebase isn't configured yet — the leaderboard won't save. Paste your config in the code (see the <code>firebaseConfig</code> block).
+  </div>
+
+  <!-- TODAY -->
+  <div class="card today">
+    <div class="date" id="todayDate">—</div>
+    <div class="goalnum" id="goalNum">—</div>
+    <div class="goallabel" id="goalLabel">pushups today</div>
+    <div class="sub" id="todaySub"></div>
+  </div>
+
+  <!-- JOIN (shown when not joined) -->
+  <div class="card" id="joinCard">
+    <div class="sectlabel">Join the challenge</div>
+    <div class="row">
+      <input type="text" id="nameInput" placeholder="Your name" maxlength="24" autocomplete="off">
+      <button id="joinBtn">Join</button>
+    </div>
+  </div>
+
+  <!-- ME (shown when joined) -->
+  <div class="card hidden" id="meCard">
+    <div class="hi">Hi, <span id="meName"></span> 👋</div>
+    <div id="logArea">
+      <div class="row">
+        <input type="number" id="countInput" min="0" placeholder="pushups done">
+        <button id="logBtn">Log today</button>
+      </div>
+      <div id="doneBadge"></div>
+    </div>
+    <button class="secondary" id="leaveBtn" style="margin-top:14px">Not you? Switch name</button>
+  </div>
+
+  <!-- GLOBAL -->
+  <div class="card global">
+    <div class="stat"><div class="n" id="gTotal">0</div><div class="l">pushups together</div></div>
+    <div class="stat"><div class="n" id="gPlayers">0</div><div class="l">challengers</div></div>
+    <div class="stat"><div class="n" id="gPerfect">0</div><div class="l">perfect days total</div></div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="card">
+    <div class="sectlabel">Leaderboard</div>
+    <table>
+      <thead><tr><th style="width:40px">#</th><th>Name</th><th class="num">Perfect days</th><th class="num">Total</th></tr></thead>
+      <tbody id="board"></tbody>
+    </table>
+    <div class="empty hidden" id="boardEmpty">No one has joined yet. Be the first! 💪</div>
+  </div>
+
+  <div class="foot">
+    Goals flip at midnight <b>Europe/Zurich</b> time, so everyone sees the same number.<br>
+    Trust-based: no passwords — just pick a unique name and be honest.
+  </div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+/* ============================================================
+   1) PASTE YOUR FIREBASE CONFIG HERE  (from the setup steps)
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "AIzaSyBmVh0a90Wt1sdPqiGv_ZeqboZrI9Ka7RE",
+  authDomain: "pushups-51b5a.firebaseapp.com",
+  projectId: "pushups-51b5a",
+  storageBucket: "pushups-51b5a.firebasestorage.app",
+  messagingSenderId: "805548569973",
+  appId: "1:805548569973:web:58c4001a46a607ebd6cf3c"
+};
+
+/* ===== Challenge settings (you normally don't touch these) ===== */
+const START = "2027-01-01";   // day 1 = 1 pushup
+const CHALLENGE_DAYS = 365;   // 2027 is not a leap year
+const DEBUG_TODAY = null;     // e.g. "2027-01-05" to test before the start; keep null for live
+
+/* ===== Date / goal helpers ===== */
+function toUTC(s){const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d);}
+function zurichToday(){
+  if(DEBUG_TODAY) return DEBUG_TODAY;
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Zurich',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function dayIndex(dateStr){return Math.floor((toUTC(dateStr)-toUTC(START))/86400000)+1;} // 1-based
+function goalFor(dateStr){const i=dayIndex(dateStr);return (i>=1&&i<=CHALLENGE_DAYS)?i:null;}
+function prettyDate(s){const[y,m,d]=s.split('-').map(Number);
+  return new Date(Date.UTC(y,m-1,d)).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});}
+
+/* ===== Firebase init (guard if not configured) ===== */
+let db=null;
+const configured = !firebaseConfig.apiKey.startsWith("PASTE");
+if(configured){ db = getFirestore(initializeApp(firebaseConfig)); }
+else { document.getElementById('configWarn').classList.remove('hidden'); }
+
+/* ===== Local identity ===== */
+let myId   = localStorage.getItem('pushup_id')   || null;
+let myName = localStorage.getItem('pushup_name') || null;
+function slug(n){return n.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+
+/* ===== Stats ===== */
+function statsFor(days){
+  let perfect=0,total=0;
+  for(const[date,count]of Object.entries(days||{})){
+    total+=count;
+    const g=goalFor(date);
+    if(g!==null && count>=g && count>0) perfect++;
+  }
+  return{perfect,total};
+}
+
+/* ===== Render today's goal ===== */
+function renderToday(){
+  const t=zurichToday(), idx=dayIndex(t);
+  const dateEl=document.getElementById('todayDate'),
+        numEl=document.getElementById('goalNum'),
+        labEl=document.getElementById('goalLabel'),
+        subEl=document.getElementById('todaySub');
+  if(idx<1){
+    const daysLeft=1-idx;
+    dateEl.textContent="Not started yet";
+    numEl.textContent=daysLeft;
+    labEl.textContent=daysLeft===1?"day until kickoff":"days until kickoff";
+    subEl.textContent="The challenge begins on 1 January 2027.";
+    disableLogging("Logging opens on 1 Jan 2027.");
+  }else if(idx>CHALLENGE_DAYS){
+    dateEl.textContent="Challenge complete 🎉";
+    numEl.textContent="365";
+    labEl.textContent="days done";
+    subEl.textContent="You made it through the whole year. Respect.";
+    disableLogging("The challenge year is over.");
+  }else{
+    dateEl.textContent=prettyDate(t)+" · Day "+idx;
+    numEl.textContent=idx;
+    labEl.textContent=idx===1?"pushup today":"pushups today";
+    subEl.textContent="Tomorrow: "+(idx+1)+" pushups.";
+    enableLogging();
+  }
+}
+
+/* ===== Logging UI state ===== */
+function disableLogging(msg){
+  const btn=document.getElementById('logBtn'),inp=document.getElementById('countInput');
+  if(btn){btn.disabled=true;} if(inp){inp.disabled=true;inp.placeholder=msg;}
+}
+function enableLogging(){
+  const btn=document.getElementById('logBtn'),inp=document.getElementById('countInput');
+  if(btn){btn.disabled=false;} if(inp){inp.disabled=false;}
+}
+
+/* ===== Show me-card vs join-card ===== */
+let myDaysCache={};
+function renderMe(){
+  const joined=!!myId;
+  document.getElementById('joinCard').classList.toggle('hidden',joined);
+  document.getElementById('meCard').classList.toggle('hidden',!joined);
+  if(joined){
+    document.getElementById('meName').textContent=myName;
+    const t=zurichToday(), g=goalFor(t), done=myDaysCache[t];
+    const inp=document.getElementById('countInput');
+    if(g!==null && document.activeElement!==inp) inp.value = (done!=null?done:g);
+    const badge=document.getElementById('doneBadge');
+    if(done!=null && g!==null){
+      badge.innerHTML='<div class="done-badge">'+(done>=g?'✓ Logged '+done+' — goal met!':'Logged '+done+' / goal '+g)+'</div>';
+    }else badge.innerHTML='';
+  }
+}
+
+/* ===== Actions ===== */
+async function join(){
+  const name=document.getElementById('nameInput').value.trim();
+  if(!name) return;
+  if(!configured){alert("Add your Firebase config first (see the code).");return;}
+  const id=slug(name)||('player-'+Date.now());
+  const ref=doc(db,'players',id);
+  const snap=await getDoc(ref);
+  if(!snap.exists()) await setDoc(ref,{name,days:{},created:Date.now()});
+  else document.getElementById('nameInput').value='';
+  myId=id; myName=snap.exists()?snap.data().name:name;
+  localStorage.setItem('pushup_id',myId);
+  localStorage.setItem('pushup_name',myName);
+  renderMe();
+}
+async function logToday(){
+  if(!configured){alert("Add your Firebase config first.");return;}
+  const t=zurichToday();
+  let v=parseInt(document.getElementById('countInput').value,10);
+  if(isNaN(v)||v<0){alert("Enter how many pushups you did.");return;}
+  await setDoc(doc(db,'players',myId),{days:{[t]:v}},{merge:true});
+}
+function leave(){
+  localStorage.removeItem('pushup_id');localStorage.removeItem('pushup_name');
+  myId=null;myName=null;renderMe();
+}
+
+/* ===== Live leaderboard ===== */
+function startBoard(){
+  if(!configured) return;
+  onSnapshot(collection(db,'players'),snap=>{
+    const players=[];let gTotal=0,gPerfect=0;
+    snap.forEach(d=>{
+      const data=d.data(), s=statsFor(data.days);
+      players.push({id:d.id,name:data.name,...s});
+      gTotal+=s.total; gPerfect+=s.perfect;
+      if(d.id===myId) myDaysCache=data.days||{};
+    });
+    players.sort((a,b)=> b.perfect-a.perfect || b.total-a.total || a.name.localeCompare(b.name));
+    document.getElementById('gTotal').textContent=gTotal.toLocaleString('de-CH');
+    document.getElementById('gPlayers').textContent=players.length;
+    document.getElementById('gPerfect').textContent=gPerfect;
+    const body=document.getElementById('board');
+    body.innerHTML=players.map((p,i)=>{
+      const rk=i+1, cls=rk<=3?'rank g'+rk:'rank';
+      return '<tr class="'+(p.id===myId?'me':'')+'">'+
+        '<td><span class="'+cls+'">'+rk+'</span></td>'+
+        '<td>'+escapeHtml(p.name)+'</td>'+
+        '<td class="num perfect">'+p.perfect+'</td>'+
+        '<td class="num">'+p.total.toLocaleString('de-CH')+'</td></tr>';
+    }).join('');
+    document.getElementById('boardEmpty').classList.toggle('hidden',players.length>0);
+    renderMe();
+  });
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ===== Wire up ===== */
+document.getElementById('joinBtn').onclick=join;
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')join();});
+document.getElementById('logBtn').onclick=logToday;
+document.getElementById('leaveBtn').onclick=leave;
+
+renderToday(); renderMe(); startBoard();
+setInterval(renderToday,30000); // flips the goal at Zurich midnight without a reload
+</script>
 </body>
 </html>
